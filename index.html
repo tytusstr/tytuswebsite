@@ -97,8 +97,8 @@
     #peek { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); height: clamp(86px, 19vh, 170px);
       overflow: hidden; pointer-events: none; opacity: 0.92;
       -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-    #peekTrack { display: flex; gap: 12px; height: 100%; width: max-content; animation: peekSlide 120s linear infinite; }
-    #peekTrack img { height: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+    #peekTrack { display: flex; gap: 0; height: 100%; width: max-content; animation: peekSlide 80s linear infinite; }
+    #peekTrack img { height: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
     @keyframes peekSlide { from { transform: translateX(-50%); } to { transform: translateX(0); } }
     #entry { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     /* The title above the name box and Enter, like a film's opening title: bold, pure white,
@@ -157,12 +157,14 @@
   <div id="loading" data-nosnippet><div id="bar"><div id="fill"></div></div><div id="peek" aria-hidden="true"><div id="peekTrack"></div></div><div id="entry"><div id="tagline"><b>3D multiplayer world</b><i>_&nbsp;By Tytus&nbsp;_</i></div><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
   <div id="nameEdit" data-nosnippet><div class="col"><input id="editInput" type="text" enterkeyhint="done" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="editSave" type="button">Save</button></div></div>
   <script>
-    // SNEAK PEEK: the screenshots (in /peek), twice over so the strip loops without a gap.
+    // SNEAK PEEK: the screenshots (in /peek), in a new random order each visit, twice over so
+    // the strip loops without a gap.
     (function () {
       var shots = ["01-cozy-wide", "02-radio-close", "03-button-player", "04-scooters", "05-rider", "06-players", "07-au-lobby", "08-blood-d",
                    "09-tracks-a", "10-down", "11-board", "12-board-writing", "13-au-chat", "14-au-start2", "15-au-game", "16-hall"];
       var track = document.getElementById("peekTrack");
       if (!track) return;
+      for (var i = shots.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = shots[i]; shots[i] = shots[j]; shots[j] = t; }
       for (var k = 0; k < 2; k++) shots.forEach(function (name) {
         var img = new Image(); img.src = "/peek/" + name + ".jpg"; img.alt = ""; img.decoding = "async"; track.appendChild(img);
       });
@@ -241,7 +243,7 @@
     })();
     var config = {
       arguments: [],
-      dataUrl: window.astcPictures ? "Build/7ec610d12b0e2f1655748c18a429f346.data.unityweb" : "Build/7ad8438a71381e30c74b52bde53e0756.data.unityweb",
+      dataUrl: window.astcPictures ? "Build/8ce194fd26811a18fe559d0cab4bfdc6.data.unityweb" : "Build/9706b7b09585d5b787ff5dde41c9ee65.data.unityweb",
       frameworkUrl: "Build/ba1fc1ae9f47958e04bcf6603d485dc1.framework.js.unityweb",
       codeUrl: "Build/787ac0ad77a212309118feb6e5d70c65.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
