@@ -9,6 +9,8 @@
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <title>Tytus Strickland</title>
+  <link rel="icon" type="image/png" sizes="1248x1248" href="/icon-1248.png?v=4">
+  <link rel="apple-touch-icon" href="/icon-1248.png?v=4">
   <meta name="description" content="A 3D multiplayer world">
   <meta name="author" content="Tytus Strickland">
   <link rel="canonical" href="https://tytusstrickland.com/">
@@ -29,7 +31,9 @@
         "@id": "https://tytusstrickland.com/#tytus",
         "name": "Tytus Strickland",
         "url": "https://tytusstrickland.com/",
-        "sameAs": ["https://www.instagram.com/tytus_str/", "https://www.instagram.com/tytusstrickland/"]
+        "description": "Track athlete and dunker in training. His Instagram account @jumpman707_ is where he posts his jumps and his dunking journey.",
+        "knowsAbout": ["Track and field", "Dunking", "Basketball"],
+        "sameAs": ["https://www.athletic.net/athlete/20121182/track-and-field/all", "https://www.instagram.com/tytus_str/", "https://www.instagram.com/tytusstrickland/", "https://www.instagram.com/jumpman707_/"]
       },
       {
         "@type": "WebSite",
@@ -88,7 +92,23 @@
     #loading.ready #bar { opacity: 0; pointer-events: none; }
     #loading.ready #enter, #loading.ready #name { opacity: 1; pointer-events: auto; transform: none; }
     /* The Enter button with the name box above it. */
+    /* SNEAK PEEK (remove this block, the #peek markup and its script to take it out): a strip
+       of screenshots along the bottom of the Enter screen, a few at a time, sliding right. */
+    #peek { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); height: clamp(86px, 19vh, 170px);
+      overflow: hidden; pointer-events: none; opacity: 0.92;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    #peekTrack { display: flex; gap: 12px; height: 100%; width: max-content; animation: peekSlide 120s linear infinite; }
+    #peekTrack img { height: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+    @keyframes peekSlide { from { transform: translateX(-50%); } to { transform: translateX(0); } }
     #entry { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    /* The title above the name box and Enter, like a film's opening title: bold, pure white,
+       widely spaced capitals, with the byline smaller underneath. No movement, just a fade. */
+    #tagline { max-width: 92vw; margin-bottom: 30px; text-align: center; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; text-transform: uppercase;
+      text-shadow: 0 0 22px rgba(255,255,255,0.28); opacity: 0; transition: opacity 1.4s ease; }
+    #tagline b { display: block; font-weight: 700; font-size: clamp(22px, 3.6vw, 40px); line-height: 1.25; letter-spacing: 0.2em; text-indent: 0.2em; }
+    #tagline i { display: block; margin-top: 12px; font-style: normal; font-weight: 600; font-size: clamp(12px, 1.4vw, 16px); letter-spacing: 0.42em; text-indent: 0.42em; }
+    #loading.ready #tagline { opacity: 1; }
     /* Your name: the same thin outline as Enter; the hint text is faint until you type. */
     #name { opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s ease;
       width: 179px; box-sizing: border-box; padding: 14px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35);
@@ -134,8 +154,20 @@
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
-  <div id="loading"><div id="bar"><div id="fill"></div></div><div id="entry"><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
-  <div id="nameEdit"><div class="col"><input id="editInput" type="text" enterkeyhint="done" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="editSave" type="button">Save</button></div></div>
+  <div id="loading" data-nosnippet><div id="bar"><div id="fill"></div></div><div id="peek" aria-hidden="true"><div id="peekTrack"></div></div><div id="entry"><div id="tagline"><b>3D multiplayer world</b><i>_&nbsp;By Tytus&nbsp;_</i></div><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
+  <div id="nameEdit" data-nosnippet><div class="col"><input id="editInput" type="text" enterkeyhint="done" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="editSave" type="button">Save</button></div></div>
+  <script>
+    // SNEAK PEEK: the screenshots (in /peek), twice over so the strip loops without a gap.
+    (function () {
+      var shots = ["01-cozy-wide", "02-radio-close", "03-button-player", "04-scooters", "05-rider", "06-players", "07-au-lobby", "08-blood-d",
+                   "09-tracks-a", "10-down", "11-board", "12-board-writing", "13-au-chat", "14-au-start2", "15-au-game", "16-hall"];
+      var track = document.getElementById("peekTrack");
+      if (!track) return;
+      for (var k = 0; k < 2; k++) shots.forEach(function (name) {
+        var img = new Image(); img.src = "/peek/" + name + ".jpg"; img.alt = ""; img.decoding = "async"; track.appendChild(img);
+      });
+    })();
+  </script>
   <script>
     // Phones (Safari) can refuse to restart the sound when you come back to the page
     // ("Failed to start the audio device"). That's not fatal: keep the game running and

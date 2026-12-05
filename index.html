@@ -92,6 +92,14 @@
     #loading.ready #bar { opacity: 0; pointer-events: none; }
     #loading.ready #enter, #loading.ready #name { opacity: 1; pointer-events: auto; transform: none; }
     /* The Enter button with the name box above it. */
+    /* SNEAK PEEK (remove this block, the #peek markup and its script to take it out): a strip
+       of screenshots along the bottom of the Enter screen, a few at a time, sliding right. */
+    #peek { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); height: clamp(86px, 19vh, 170px);
+      overflow: hidden; pointer-events: none; opacity: 0.92;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    #peekTrack { display: flex; gap: 12px; height: 100%; width: max-content; animation: peekSlide 120s linear infinite; }
+    #peekTrack img { height: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+    @keyframes peekSlide { from { transform: translateX(-50%); } to { transform: translateX(0); } }
     #entry { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     /* The title above the name box and Enter, like a film's opening title: bold, pure white,
        widely spaced capitals, with the byline smaller underneath. No movement, just a fade. */
@@ -146,8 +154,20 @@
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
-  <div id="loading" data-nosnippet><div id="bar"><div id="fill"></div></div><div id="entry"><div id="tagline"><b>3D multiplayer world</b><i>_&nbsp;By Tytus&nbsp;_</i></div><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
+  <div id="loading" data-nosnippet><div id="bar"><div id="fill"></div></div><div id="peek" aria-hidden="true"><div id="peekTrack"></div></div><div id="entry"><div id="tagline"><b>3D multiplayer world</b><i>_&nbsp;By Tytus&nbsp;_</i></div><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
   <div id="nameEdit" data-nosnippet><div class="col"><input id="editInput" type="text" enterkeyhint="done" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="editSave" type="button">Save</button></div></div>
+  <script>
+    // SNEAK PEEK: the screenshots (in /peek), twice over so the strip loops without a gap.
+    (function () {
+      var shots = ["01-cozy-wide", "02-radio-close", "03-button-player", "04-scooters", "05-rider", "06-players", "07-au-lobby", "08-blood-d",
+                   "09-tracks-a", "10-down", "11-board", "12-board-writing", "13-au-chat", "14-au-start2", "15-au-game", "16-hall"];
+      var track = document.getElementById("peekTrack");
+      if (!track) return;
+      for (var k = 0; k < 2; k++) shots.forEach(function (name) {
+        var img = new Image(); img.src = "/peek/" + name + ".jpg"; img.alt = ""; img.decoding = "async"; track.appendChild(img);
+      });
+    })();
+  </script>
   <script>
     // Phones (Safari) can refuse to restart the sound when you come back to the page
     // ("Failed to start the audio device"). That's not fatal: keep the game running and
@@ -221,7 +241,7 @@
     })();
     var config = {
       arguments: [],
-      dataUrl: window.astcPictures ? "Build/a30231ff28b6a8bf9df66b12f65a50dc.data.unityweb" : "Build/ff442e7d19a4019259d60fcfc1237aad.data.unityweb",
+      dataUrl: window.astcPictures ? "Build/7ec610d12b0e2f1655748c18a429f346.data.unityweb" : "Build/7ad8438a71381e30c74b52bde53e0756.data.unityweb",
       frameworkUrl: "Build/ba1fc1ae9f47958e04bcf6603d485dc1.framework.js.unityweb",
       codeUrl: "Build/787ac0ad77a212309118feb6e5d70c65.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
