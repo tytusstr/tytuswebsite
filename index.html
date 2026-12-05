@@ -93,10 +93,13 @@
     #loading.ready #enter, #loading.ready #name { opacity: 1; pointer-events: auto; transform: none; }
     /* The Enter button with the name box above it. */
     #entry { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-    /* The line above the name box and Enter: what this is and whose it is. */
-    #tagline { max-width: 90vw; margin-bottom: 10px; text-align: center; color: #fff; font: 500 14px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-      letter-spacing: 0.06em; opacity: 0; transform: translateY(4px); transition: opacity 0.6s ease, transform 0.6s ease; }
-    #loading.ready #tagline { opacity: 1; transform: none; }
+    /* The line above the name box and Enter, like a film's opening title: large, pure white,
+       widely spaced capitals that drift in slowly. */
+    #tagline { max-width: 92vw; margin-bottom: 28px; text-align: center; color: #fff;
+      font: 300 clamp(17px, 2.6vw, 30px)/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      text-transform: uppercase; letter-spacing: 0.32em; text-indent: 0.32em; text-shadow: 0 0 18px rgba(255,255,255,0.35);
+      opacity: 0; transform: translateY(6px); transition: opacity 2.2s ease, letter-spacing 2.6s ease, transform 2.2s ease; }
+    #loading.ready #tagline { opacity: 1; transform: none; letter-spacing: 0.24em; }
     /* Your name: the same thin outline as Enter; the hint text is faint until you type. */
     #name { opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.25s ease;
       width: 179px; box-sizing: border-box; padding: 14px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35);
@@ -142,7 +145,7 @@
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="-1"></canvas>
-  <div id="loading" data-nosnippet><div id="bar"><div id="fill"></div></div><div id="entry"><div id="tagline">A 3D multiplayer world - By Tytus Strickland</div><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
+  <div id="loading" data-nosnippet><div id="bar"><div id="fill"></div></div><div id="entry"><div id="tagline">A 3D multiplayer world - By Tytus Strickland.</div><input id="name" type="text" enterkeyhint="go" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="enter" type="button" aria-label="Enter"><span id="label" data-text="ENTER">ENTER</span></button><div id="dots"><i></i><i></i><i></i></div></div></div>
   <div id="nameEdit" data-nosnippet><div class="col"><input id="editInput" type="text" enterkeyhint="done" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Your name" placeholder="Your name"><button id="editSave" type="button">Save</button></div></div>
   <script>
     // Phones (Safari) can refuse to restart the sound when you come back to the page
