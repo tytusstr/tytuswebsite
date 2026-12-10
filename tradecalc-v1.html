@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Tytus Strickland's investment growth calculator: enter a starting amount, a daily % gain or loss, and a time frame (days, weeks, months or years, counting every day or only trading days) to see the ending balance, total % change, a growth chart and a breakdown table.">
+<title>Account Growth Calculator</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #e8eaf0;
+    --muted: #8b93a7; --accent: #4f8cff; --up: #2ecc71; --down: #ff5c5c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px;
+  }
+  .wrap { width: 100%; max-width: 520px; }
+  h1 { font-size: 22px; margin: 4px 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  .field { position: relative; }
+  .field span { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+  .field .pre { left: 14px; } .field .suf { right: 14px; }
+  input[type=number] {
+    width: 100%; padding: 13px 14px; font-size: 17px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; outline: none;
+  }
+  input[type=number]:focus { border-color: var(--accent); }
+  .field.has-pre input { padding-left: 30px; }
+  .field.has-suf input { padding-right: 34px; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .seg button, .mini button {
+    padding: 12px 0; font-size: 15px; border-radius: 10px; cursor: pointer;
+    background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  }
+  .seg button.active, .mini button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini button { font-size: 13px; padding: 9px 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .run {
+    width: 100%; margin-top: 18px; padding: 15px; font-size: 18px; font-weight: 700;
+    background: var(--up); color: #06210f; border: none; border-radius: 12px; cursor: pointer;
+  }
+  .run:active { transform: scale(0.99); }
+  #result { display: none; }
+  .big { font-size: 34px; font-weight: 800; margin: 2px 0 4px; }
+  .sub { font-size: 15px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  canvas { width: 100%; height: 200px; margin-top: 16px; display: block; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+  th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .err { color: var(--down); font-size: 14px; margin-top: 10px; display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Account Growth Calculator</h1>
+
+  <div class="card">
+    <label for="start">Starting amount</label>
+    <div class="field has-pre"><span class="pre">$</span>
+      <input id="start" type="number" inputmode="decimal" value="1000" min="0" step="any">
+    </div>
+
+    <label>Time frame</label>
+    <div class="seg" id="unitBtns">
+      <button data-unit="day">Daily</button>
+      <button data-unit="week">Weekly</button>
+      <button data-unit="month" class="active">Monthly</button>
+      <button data-unit="year">Yearly</button>
+    </div>
+
+    <label for="count">How many <span id="unitWord">months</span>?</label>
+    <input id="count" type="number" inputmode="numeric" value="1" min="1" step="1">
+
+    <label for="pct">% change per day</label>
+    <div class="field has-suf"><span class="suf">%</span>
+      <input id="pct" type="number" inputmode="decimal" value="1" step="any">
+    </div>
+    <div class="hint">Use a negative number for a daily loss (e.g. -0.5).</div>
+
+    <label>Which days count?</label>
+    <div class="mini" id="dayBtns">
+      <button data-mode="calendar" class="active">Every day</button>
+      <button data-mode="trading">Trading days only</button>
+    </div>
+    <div class="hint" id="dayHint"></div>
+
+    <button class="run" id="run">Run</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="k" style="color:var(--muted);font-size:13px" id="resLabel"></div>
+    <div class="big" id="endVal"></div>
+    <div class="sub" id="gainLine"></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Starting amount</div><div class="v" id="sStart"></div></div>
+      <div class="stat"><div class="k">Days compounded</div><div class="v" id="sDays"></div></div>
+      <div class="stat"><div class="k">Total % change</div><div class="v" id="sPct"></div></div>
+      <div class="stat"><div class="k">Multiplier</div><div class="v" id="sMult"></div></div>
+    </div>
+    <canvas id="chart"></canvas>
+    <table id="table"></table>
+  </div>
+</div>
+
+<script>
+  // Days per time frame
+  const DAYS = {
+    calendar: { day: 1, week: 7, month: 30, year: 365 },
+    trading:  { day: 1, week: 5, month: 21, year: 252 }
+  };
+  const WORDS = { day: ["day","days"], week: ["week","weeks"], month: ["month","months"], year: ["year","years"] };
+
+  let unit = "month";
+  let mode = "calendar";
+
+  const $ = id => document.getElementById(id);
+  const money = n => {
+    const abs = Math.abs(n);
+    if (abs >= 1e15) return (n < 0 ? "-$" : "$") + abs.toExponential(3);
+    return (n < 0 ? "-$" : "$") + abs.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+  const pctFmt = n => {
+    const abs = Math.abs(n);
+    const s = abs >= 1e9 ? abs.toExponential(3) : abs.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    return (n >= 0 ? "+" : "-") + s + "%";
+  };
+
+  function updateLabels() {
+    const count = Math.max(1, parseInt($("count").value) || 1);
+    $("unitWord").textContent = WORDS[unit][1];
+    const d = DAYS[mode];
+    $("dayHint").textContent = mode === "calendar"
+      ? "Week = 7 days, month = 30, year = 365."
+      : "Week = 5 days, month = 21, year = 252 (market days).";
+  }
+
+  function setActive(container, attr, value) {
+    container.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset[attr] === value));
+  }
+
+  $("unitBtns").addEventListener("click", e => {
+    if (!e.target.dataset.unit) return;
+    unit = e.target.dataset.unit;
+    setActive($("unitBtns"), "unit", unit);
+    updateLabels();
+  });
+  $("dayBtns").addEventListener("click", e => {
+    if (!e.target.dataset.mode) return;
+    mode = e.target.dataset.mode;
+    setActive($("dayBtns"), "mode", mode);
+    updateLabels();
+  });
+  $("count").addEventListener("input", updateLabels);
+
+  function run() {
+    const err = $("err");
+    err.style.display = "none";
+    const start = parseFloat($("start").value);
+    const pct = parseFloat($("pct").value);
+    const count = parseInt($("count").value);
+
+    if (!(start > 0)) return showErr("Enter a starting amount above $0.");
+    if (isNaN(pct)) return showErr("Enter a % change per day.");
+    if (pct <= -100) return showErr("Daily change must be greater than -100%.");
+    if (!(count >= 1)) return showErr("Enter how many " + WORDS[unit][1] + " (1 or more).");
+
+    const daysPer = DAYS[mode][unit];
+    const totalDays = daysPer * count;
+    const r = 1 + pct / 100;
+    const end = start * Math.pow(r, totalDays);
+    if (!isFinite(end) || end > 1e300) return showErr("That number is too big to calculate. Try a smaller % or a shorter time.");
+    const gain = end - start;
+    const totalPct = (end / start - 1) * 100;
+
+    $("result").style.display = "block";
+    $("resLabel").textContent = `After ${count} ${WORDS[unit][count === 1 ? 0 : 1]} at ${pct}% per day`;
+    $("endVal").textContent = money(end);
+    $("endVal").className = "big " + (gain >= 0 ? "up" : "down");
+    $("gainLine").innerHTML = `<span class="${gain >= 0 ? "up" : "down"}">${gain >= 0 ? "+" : ""}${money(gain)} (${pctFmt(totalPct)})</span>`;
+    $("sStart").textContent = money(start);
+    $("sDays").textContent = totalDays.toLocaleString();
+    $("sPct").textContent = pctFmt(totalPct);
+    $("sMult").textContent = (end / start) >= 1e9 ? (end / start).toExponential(3) + "×" : (end / start).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "×";
+
+    // Breakdown table: one row per period (max ~12 rows, sampled if more)
+    const rows = [];
+    const step = Math.max(1, Math.ceil(count / 12));
+    for (let i = step; i <= count; i += step) rows.push(i);
+    if (rows[rows.length - 1] !== count) rows.push(count);
+    let html = `<tr><th>${cap(WORDS[unit][0])}</th><th>Balance</th><th>Change</th></tr>`;
+    rows.forEach(i => {
+      const v = start * Math.pow(r, daysPer * i);
+      const c = (v / start - 1) * 100;
+      html += `<tr><td>${i}</td><td>${money(v)}</td><td class="${c >= 0 ? "up" : "down"}">${pctFmt(c)}</td></tr>`;
+    });
+    $("table").innerHTML = html;
+
+    drawChart(start, r, totalDays);
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+  function showErr(msg) { const e = $("err"); e.textContent = msg; e.style.display = "block"; }
+
+  function drawChart(start, r, days) {
+    const c = $("chart");
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.clientHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    const n = Math.min(days, 400);
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const d = days * i / n;
+      pts.push(start * Math.pow(r, d));
+    }
+    const min = Math.min(...pts), max = Math.max(...pts);
+    const pad = 8, range = (max - min) || 1;
+    const x = i => pad + (w - pad * 2) * i / n;
+    const y = v => h - pad - (h - pad * 2) * (v - min) / range;
+
+    const up = pts[n] >= start;
+    const color = up ? "#2ecc71" : "#ff5c5c";
+
+    // fill
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, up ? "rgba(46,204,113,0.25)" : "rgba(255,92,92,0.25)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.beginPath();
+    ctx.moveTo(x(0), h - pad);
+    pts.forEach((v, i) => ctx.lineTo(x(i), y(v)));
+    ctx.lineTo(x(n), h - pad);
+    ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+
+    // line
+    ctx.beginPath();
+    pts.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+
+  $("run").addEventListener("click", run);
+  document.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+  updateLabels();
+</script>
+</body>
+</html>
