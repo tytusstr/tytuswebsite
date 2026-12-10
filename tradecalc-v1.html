@@ -82,11 +82,19 @@
     <label for="count">How many <span id="unitWord">months</span>?</label>
     <input id="count" type="number" inputmode="numeric" value="1" min="1" step="1">
 
-    <label for="pct">% change per day</label>
+    <label>How often it compounds</label>
+    <div class="seg" id="compBtns">
+      <button data-unit="day" class="active">Daily</button>
+      <button data-unit="week">Weekly</button>
+      <button data-unit="month">Monthly</button>
+      <button data-unit="year">Yearly</button>
+    </div>
+
+    <label for="pct">% change per <span id="compWord">day</span></label>
     <div class="field has-suf"><span class="suf">%</span>
       <input id="pct" type="number" inputmode="decimal" value="1" step="any">
     </div>
-    <div class="hint">Use a negative number for a daily loss (e.g. -0.5).</div>
+    <div class="hint">Use a negative number for a loss (e.g. -0.5).</div>
 
     <label>Which days count?</label>
     <div class="mini" id="dayBtns">
@@ -105,7 +113,7 @@
     <div class="sub" id="gainLine"></div>
     <div class="stats">
       <div class="stat"><div class="k">Starting amount</div><div class="v" id="sStart"></div></div>
-      <div class="stat"><div class="k">Days compounded</div><div class="v" id="sDays"></div></div>
+      <div class="stat"><div class="k">Times compounded</div><div class="v" id="sDays"></div></div>
       <div class="stat"><div class="k">Total % change</div><div class="v" id="sPct"></div></div>
       <div class="stat"><div class="k">Multiplier</div><div class="v" id="sMult"></div></div>
     </div>
@@ -123,6 +131,7 @@
   const WORDS = { day: ["day","days"], week: ["week","weeks"], month: ["month","months"], year: ["year","years"] };
 
   let unit = "month";
+  let comp = "day";
   let mode = "calendar";
 
   const $ = id => document.getElementById(id);
@@ -140,6 +149,7 @@
   function updateLabels() {
     const count = Math.max(1, parseInt($("count").value) || 1);
     $("unitWord").textContent = WORDS[unit][1];
+    $("compWord").textContent = WORDS[comp][0];
     const d = DAYS[mode];
     $("dayHint").textContent = mode === "calendar"
       ? "Week = 7 days, month = 30, year = 365."
@@ -154,6 +164,12 @@
     if (!e.target.dataset.unit) return;
     unit = e.target.dataset.unit;
     setActive($("unitBtns"), "unit", unit);
+    updateLabels();
+  });
+  $("compBtns").addEventListener("click", e => {
+    if (!e.target.dataset.unit) return;
+    comp = e.target.dataset.unit;
+    setActive($("compBtns"), "unit", comp);
     updateLabels();
   });
   $("dayBtns").addEventListener("click", e => {
@@ -172,25 +188,28 @@
     const count = parseInt($("count").value);
 
     if (!(start > 0)) return showErr("Enter a starting amount above $0.");
-    if (isNaN(pct)) return showErr("Enter a % change per day.");
-    if (pct <= -100) return showErr("Daily change must be greater than -100%.");
+    if (isNaN(pct)) return showErr("Enter a % change per " + WORDS[comp][0] + ".");
+    if (pct <= -100) return showErr("The change must be greater than -100%.");
     if (!(count >= 1)) return showErr("Enter how many " + WORDS[unit][1] + " (1 or more).");
 
     const daysPer = DAYS[mode][unit];
     const totalDays = daysPer * count;
+    // Compounds once per chosen period (a part period counts as that part of one).
+    const compDays = DAYS[mode][comp];
+    const periods = totalDays / compDays;
     const r = 1 + pct / 100;
-    const end = start * Math.pow(r, totalDays);
+    const end = start * Math.pow(r, periods);
     if (!isFinite(end) || end > 1e300) return showErr("That number is too big to calculate. Try a smaller % or a shorter time.");
     const gain = end - start;
     const totalPct = (end / start - 1) * 100;
 
     $("result").style.display = "block";
-    $("resLabel").textContent = `After ${count} ${WORDS[unit][count === 1 ? 0 : 1]} at ${pct}% per day`;
+    $("resLabel").textContent = `After ${count} ${WORDS[unit][count === 1 ? 0 : 1]} at ${pct}% per ${WORDS[comp][0]}`;
     $("endVal").textContent = money(end);
     $("endVal").className = "big " + (gain >= 0 ? "up" : "down");
     $("gainLine").innerHTML = `<span class="${gain >= 0 ? "up" : "down"}">${gain >= 0 ? "+" : ""}${money(gain)} (${pctFmt(totalPct)})</span>`;
     $("sStart").textContent = money(start);
-    $("sDays").textContent = totalDays.toLocaleString();
+    $("sDays").textContent = periods.toLocaleString(undefined, { maximumFractionDigits: 2 });
     $("sPct").textContent = pctFmt(totalPct);
     $("sMult").textContent = (end / start) >= 1e9 ? (end / start).toExponential(3) + "×" : (end / start).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "×";
 
@@ -201,20 +220,20 @@
     if (rows[rows.length - 1] !== count) rows.push(count);
     let html = `<tr><th>${cap(WORDS[unit][0])}</th><th>Balance</th><th>Change</th></tr>`;
     rows.forEach(i => {
-      const v = start * Math.pow(r, daysPer * i);
+      const v = start * Math.pow(r, daysPer * i / compDays);
       const c = (v / start - 1) * 100;
       html += `<tr><td>${i}</td><td>${money(v)}</td><td class="${c >= 0 ? "up" : "down"}">${pctFmt(c)}</td></tr>`;
     });
     $("table").innerHTML = html;
 
-    drawChart(start, r, totalDays);
+    drawChart(start, r, totalDays, compDays);
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function cap(s) { return s[0].toUpperCase() + s.slice(1); }
   function showErr(msg) { const e = $("err"); e.textContent = msg; e.style.display = "block"; }
 
-  function drawChart(start, r, days) {
+  function drawChart(start, r, days, compDays) {
     const c = $("chart");
     const dpr = window.devicePixelRatio || 1;
     const w = c.clientWidth, h = c.clientHeight;
@@ -227,7 +246,7 @@
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const d = days * i / n;
-      pts.push(start * Math.pow(r, d));
+      pts.push(start * Math.pow(r, d / compDays));
     }
     const min = Math.min(...pts), max = Math.max(...pts);
     const pad = 8, range = (max - min) || 1;
