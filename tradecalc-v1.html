@@ -275,6 +275,17 @@
     ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
   }
 
+  // The Rick Astley piano cover, on repeat the whole time. Browsers won't play sound before
+  // the visitor has touched the page, so it starts on load if allowed, otherwise on the first
+  // tap, click or key.
+  const song = new Audio("/tradecalc-song.mp3");
+  song.loop = true;
+  song.preload = "auto";
+  const playSong = () => { if (song.paused) song.play().catch(() => {}); };
+  playSong();
+  ["pointerdown", "touchstart", "click", "keydown"].forEach(t => document.addEventListener(t, playSong, { capture: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) playSong(); });
+
   $("run").addEventListener("click", run);
   document.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
   updateLabels();
