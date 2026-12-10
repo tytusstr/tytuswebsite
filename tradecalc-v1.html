@@ -196,9 +196,9 @@
 
     const daysPer = DAYS[mode][unit];
     const totalDays = daysPer * count;
-    // Compounds once per chosen period (a part period counts as that part of one).
+    // Compounds once at the end of each full chosen period; a part period adds nothing.
     const compDays = DAYS[mode][comp];
-    const periods = totalDays / compDays;
+    const periods = Math.floor(totalDays / compDays);
     const r = 1 + pct / 100;
     const end = start * Math.pow(r, periods);
     if (!isFinite(end) || end > 1e300) return showErr("That number is too big to calculate. Try a smaller % or a shorter time.");
@@ -211,7 +211,7 @@
     $("endVal").className = "big " + (gain >= 0 ? "up" : "down");
     $("gainLine").innerHTML = `<span class="${gain >= 0 ? "up" : "down"}">${gain >= 0 ? "+" : ""}${money(gain)} (${pctFmt(totalPct)})</span>`;
     $("sStart").textContent = money(start);
-    $("sDays").textContent = periods.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    $("sDays").textContent = periods.toLocaleString();
     $("sPct").textContent = pctFmt(totalPct);
     $("sMult").textContent = (end / start) >= 1e9 ? (end / start).toExponential(3) + "×" : (end / start).toLocaleString(undefined, { maximumFractionDigits: 4 }) + "×";
 
@@ -222,7 +222,7 @@
     if (rows[rows.length - 1] !== count) rows.push(count);
     let html = `<tr><th>${cap(WORDS[unit][0])}</th><th>Balance</th><th>Change</th></tr>`;
     rows.forEach(i => {
-      const v = start * Math.pow(r, daysPer * i / compDays);
+      const v = start * Math.pow(r, Math.floor(daysPer * i / compDays));
       const c = (v / start - 1) * 100;
       html += `<tr><td>${i}</td><td>${money(v)}</td><td class="${c >= 0 ? "up" : "down"}">${pctFmt(c)}</td></tr>`;
     });
@@ -248,7 +248,7 @@
     const pts = [];
     for (let i = 0; i <= n; i++) {
       const d = days * i / n;
-      pts.push(start * Math.pow(r, d / compDays));
+      pts.push(start * Math.pow(r, Math.floor(d / compDays + 1e-9)));
     }
     const min = Math.min(...pts), max = Math.max(...pts);
     const pad = 8, range = (max - min) || 1;
